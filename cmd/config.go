@@ -212,7 +212,7 @@ func validateConfig() error {
 		_, ok := settings[k]
 		if !ok {
 			log.Debug("cmd.validateConfig()", "msg", "missing optional key", "key", k, "default_value", pkgconfig.DefaultOptionalKeys[k])
-			viper.Set(k, pkgconfig.DefaultOptionalKeys[k])
+			viper.SetDefault(k, pkgconfig.DefaultOptionalKeys[k])
 		}
 	}
 
