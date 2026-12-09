@@ -41,6 +41,9 @@ SREPD reads configuration from `~/.config/srepd/srepd.yaml` and supports the `SR
 | `toolbox_mode` | `string` | `auto` | Toolbox detection: `auto`, `true`, or `false` |
 | `chord_prefix` | `string` | `ctrl+x` | Prefix key for chord commands |
 | `emoji` | `bool` | `true` | Use emoji markers (🚩 🤖 📡) or text fallbacks (\|► ☻ ☺) |
+| `desktop_notifications` | `bool` | `false` | Notify once per refresh on newly seen, triggered incidents needing acknowledgement, assigned to you or (in Team view) any team member. No notification on the first fetch. |
+
+Set `desktop_notifications: true` or `SREPD_DESKTOP_NOTIFICATIONS=true` to enable. Linux needs `notify-send` and an accessible desktop notification service; macOS uses `osascript`. The notification contains no incident details, sound follows desktop settings, and missing desktop services only produce a log warning.
 
 #### Escalation Policies
 

@@ -175,7 +175,7 @@ func (m model) keyMsgHandler(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	if key.Matches(msg.(tea.KeyMsg), defaultKeyMap.Urgency) {
 		m.showLowUrgency = !m.showLowUrgency
-		return m, func() tea.Msg { return updatedIncidentListMsg{m.incidentList, nil} }
+		return m, func() tea.Msg { return updatedIncidentListMsg{incidents: m.incidentList} }
 	}
 
 	// Tag input: ctrl+t opens input with tag prompt
@@ -565,7 +565,7 @@ func switchTableFocusMode(m model, msg tea.Msg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, defaultKeyMap.Team):
 			m.teamMode = !m.teamMode
 			log.Debug("switchTableFocusMode", "teamMode", m.teamMode)
-			cmds = append(cmds, func() tea.Msg { return updatedIncidentListMsg{m.incidentList, nil} })
+			cmds = append(cmds, func() tea.Msg { return updatedIncidentListMsg{incidents: m.incidentList} })
 
 		case key.Matches(msg, defaultKeyMap.Refresh):
 			m.clearSelectedIncident(msg.String() + " (refresh)")

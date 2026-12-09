@@ -405,6 +405,7 @@ func TestUpdateIncidentList_PerTeamQuery(t *testing.T) {
 		result, ok := msg.(updatedIncidentListMsg)
 		assert.True(t, ok)
 		assert.NoError(t, result.err)
+		assert.True(t, result.fetched)
 		// MockPagerDutyClient returns 2 incidents per call; with 2 teams
 		// the same incidents are returned both times, so dedup should
 		// produce exactly 2 unique incidents
@@ -418,6 +419,7 @@ func TestUpdateIncidentList_PerTeamQuery(t *testing.T) {
 		assert.True(t, ok)
 		assert.NoError(t, result.err)
 		assert.Nil(t, result.incidents)
+		assert.False(t, result.fetched)
 	})
 
 	t.Run("excludes ignored users from per-team queries", func(t *testing.T) {
@@ -556,6 +558,7 @@ func TestUpdateIncidentList_PerTeamQuery(t *testing.T) {
 		result, ok := msg.(updatedIncidentListMsg)
 		assert.True(t, ok)
 		assert.Error(t, result.err)
+		assert.False(t, result.fetched)
 	})
 }
 func TestGetEscalationPolicyKey(t *testing.T) {

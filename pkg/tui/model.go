@@ -221,11 +221,13 @@ type model struct {
 
 	scheduledJobs []*scheduledJob
 
-	autoAcknowledge bool
-	autoRefresh     bool
-	teamMode        bool
-	showLowUrgency  bool
-	debug           bool
+	autoAcknowledge      bool
+	autoRefresh          bool
+	desktopNotifications bool
+	incidentListFetched  bool
+	teamMode             bool
+	showLowUrgency       bool
+	debug                bool
 
 	// pendingConfirmation holds the state of a destructive action awaiting user confirmation.
 	// When non-nil, the UI shows the prompt and only accepts y/n/Escape.
@@ -578,6 +580,7 @@ func InitialModel(
 		enrichDispatchedAt:    make(map[string]time.Time),
 		scheduledJobs:         defaultScheduledJobs(),
 		autoRefresh:           true,
+		desktopNotifications:  viper.GetBool("desktop_notifications"),
 		showLowUrgency:        true,
 		ocmClient:             ocmClient,
 		ocmAuthPending:        ocmAuthPending,
@@ -726,6 +729,7 @@ func InitialModelWithConfig(
 		enrichDispatchedAt:    make(map[string]time.Time),
 		scheduledJobs:         defaultScheduledJobs(),
 		autoRefresh:           true,
+		desktopNotifications:  viper.GetBool("desktop_notifications"),
 		showLowUrgency:        true,
 		devMode:               true,
 		ocmClient:             ocmClient,

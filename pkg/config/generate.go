@@ -93,7 +93,9 @@ func GenerateAnnotatedConfig(env *GenerateEnvironment) []byte {
 	sb.WriteString("# Escalation level ctrl+e re-escalates to, skipping placeholder tiers.\n")
 	sb.WriteString("reescalate_level: 2\n\n")
 	sb.WriteString("# Stream :watcher/LLM responses token-by-token when supported.\n")
-	sb.WriteString("stream_responses: true\n")
+	sb.WriteString("stream_responses: true\n\n")
+	sb.WriteString("# Notify on new triggered incidents needing acknowledgement (desktop sound is system-controlled).\n")
+	fmt.Fprintf(&sb, "desktop_notifications: %s\n", DefaultOptionalKeys["desktop_notifications"])
 
 	sb.WriteString("\n# --- Escalation policies (optional — the wizard discovers these) ---\n\n")
 	sb.WriteString("# Policy incidents are reassigned to when silenced; use one that routes\n")

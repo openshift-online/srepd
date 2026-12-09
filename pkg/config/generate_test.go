@@ -46,6 +46,14 @@ func TestGenerateAnnotatedConfig_OptionalDefaults(t *testing.T) {
 	}
 }
 
+func TestGenerateAnnotatedConfig_DesktopNotificationsDefaultOff(t *testing.T) {
+	var parsed map[string]any
+	assert.NoError(t, yaml.Unmarshal(GenerateAnnotatedConfig(nil), &parsed))
+	assert.Equal(t, false, parsed["desktop_notifications"])
+	assert.Equal(t, "false", DefaultOptionalKeys["desktop_notifications"])
+	assert.Contains(t, OptionalKeys["desktop_notifications"], "default: false")
+}
+
 func TestGenerateAnnotatedConfig_OptionalSectionsCommented(t *testing.T) {
 	out := string(GenerateAnnotatedConfig(nil))
 
