@@ -455,7 +455,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.flagConditions = append(m.flagConditions, msg.condition)
 		m.rebuildFlagMatchCache()
 		flashCmd := m.flashNotification(fmt.Sprintf("flag #%d added: %s", msg.condition.ID, msg.condition.Label))
-		rebuildCmd := func() tea.Msg { return updatedIncidentListMsg{m.incidentList, nil} }
+		rebuildCmd := func() tea.Msg { return updatedIncidentListMsg{incidents: m.incidentList} }
 		return m, tea.Batch(flashCmd, rebuildCmd)
 
 	case removeFlagConditionMsg:
@@ -467,7 +467,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.rebuildFlagMatchCache()
 		flashCmd := m.flashNotification(fmt.Sprintf("flag #%d removed", msg.id))
-		rebuildCmd := func() tea.Msg { return updatedIncidentListMsg{m.incidentList, nil} }
+		rebuildCmd := func() tea.Msg { return updatedIncidentListMsg{incidents: m.incidentList} }
 		return m, tea.Batch(flashCmd, rebuildCmd)
 
 	case clearFlagConditionsMsg:
@@ -475,7 +475,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.rebuildFlagMatchCache()
 		return m, tea.Batch(
 			m.flashNotification("all flags cleared"),
-			func() tea.Msg { return updatedIncidentListMsg{m.incidentList, nil} },
+			func() tea.Msg { return updatedIncidentListMsg{incidents: m.incidentList} },
 		)
 
 	case listFlagConditionsMsg:
@@ -512,7 +512,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		enrichCmds := []tea.Cmd{
 			m.flashNotification(fmt.Sprintf("flags loaded (%d conditions)", len(m.flagConditions))),
-			func() tea.Msg { return updatedIncidentListMsg{m.incidentList, nil} },
+			func() tea.Msg { return updatedIncidentListMsg{incidents: m.incidentList} },
 		}
 		for _, inc := range m.incidentList {
 			if _, ok := m.incidentClusterMap[inc.ID]; !ok {
@@ -542,7 +542,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, tea.Batch(
 			m.flashNotification("tags updated"),
-			func() tea.Msg { return updatedIncidentListMsg{m.incidentList, nil} },
+			func() tea.Msg { return updatedIncidentListMsg{incidents: m.incidentList} },
 		)
 
 	case spinner.TickMsg:
@@ -1065,13 +1065,24 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			oldIDs[i.ID] = true
 		}
 		var newIDs []string
+		notify := false
 		for _, i := range msg.incidents {
 			if !oldIDs[i.ID] {
 				newIDs = append(newIDs, i.ID)
+				if i.Status == "triggered" && !acknowledged(i.Acknowledgements) &&
+					(m.teamMode || AssignedToUser(i, m.config.CurrentUser.ID)) {
+					notify = true
+				}
 			}
 		}
 		if len(newIDs) > 0 {
 			log.Info("new incidents", "count", len(newIDs), "ids", newIDs)
+		}
+		if msg.fetched {
+			if m.incidentListFetched && m.desktopNotifications && notify {
+				cmds = append(cmds, desktopNotificationCmd())
+			}
+			m.incidentListFetched = true
 		}
 
 		oldCount := len(m.incidentList)
@@ -2005,7 +2016,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		clusterID := msg.clusterID
 		flashMsg := fmt.Sprintf("OCM enriched cluster %s", clusterID)
 		rebuildAndFlash := tea.Sequence(
-			func() tea.Msg { return updatedIncidentListMsg{incidents, nil} },
+			func() tea.Msg { return updatedIncidentListMsg{incidents: incidents} },
 			func() tea.Msg { return setStatusMsg{flashMsg} },
 			tea.Tick(4*time.Second, func(time.Time) tea.Msg { return clearFlashMsg{message: flashMsg} }),
 		)

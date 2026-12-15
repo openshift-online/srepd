@@ -100,3 +100,19 @@ func TestValidateConfig_RequiredKeyFromEnv(t *testing.T) {
 
 	assert.NoError(t, err)
 }
+
+func TestValidateConfig_OptionalKeyFromEnv(t *testing.T) {
+	viper.Reset()
+	t.Setenv("SREPD_DESKTOP_NOTIFICATIONS", "true")
+	viper.SetEnvPrefix("srepd")
+	viper.AutomaticEnv()
+	setValidConfig()
+
+	_, configuredInYAML := viper.GetViper().AllSettings()["desktop_notifications"]
+	assert.False(t, configuredInYAML, "environment-only key should be absent from AllSettings")
+
+	err := validateConfig()
+
+	assert.NoError(t, err)
+	assert.True(t, viper.GetBool("desktop_notifications"), "optional default must not override the environment value")
+}

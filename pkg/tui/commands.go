@@ -148,6 +148,7 @@ type updateIncidentListMsg string
 type updatedIncidentListMsg struct {
 	incidents []pagerduty.Incident
 	err       error
+	fetched   bool // true only for API results, not local table rebuilds
 }
 
 // maxUserIDsInQuery is the maximum number of user IDs to include in a single
@@ -199,8 +200,36 @@ func updateIncidentList(p *pd.Config) tea.Cmd {
 			}
 		}
 
-		return updatedIncidentListMsg{incidents: allIncidents}
+		return updatedIncidentListMsg{incidents: allIncidents, fetched: true}
 	}
+}
+
+func desktopNotificationCommand(goos string) (string, []string) {
+	const message = "New incidents need acknowledgement"
+	switch goos {
+	case "linux":
+		return "notify-send", []string{"SREPD", message}
+	case "darwin":
+		return "osascript", []string{"-e", `display notification "New incidents need acknowledgement" with title "SREPD"`}
+	default:
+		return "", nil
+	}
+}
+
+func desktopNotificationCmd() tea.Cmd { return deliverDesktopNotification }
+
+func deliverDesktopNotification() tea.Msg {
+	name, args := desktopNotificationCommand(runtime.GOOS)
+	if name == "" {
+		log.Warn("desktop notification unsupported", "os", runtime.GOOS)
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if output, err := exec.CommandContext(ctx, name, args...).CombinedOutput(); err != nil {
+		log.Warn("desktop notification failed", "error", err, "output", strings.TrimSpace(string(output)))
+	}
+	return nil
 }
 
 func ignoredUserIDs(users []*pagerduty.User) []string {

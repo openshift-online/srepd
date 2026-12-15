@@ -94,9 +94,12 @@ Because `terminal`, `editor`, and `cluster_login_command` are commands srepd *ex
 | `emoji` | `bool` | `true` | Use emoji markers or text fallbacks for flags/agent/watcher |
 | `reescalate_level` | `int` | `2` | Escalation level `ctrl+e` re-escalates to, skipping lower placeholder tiers (e.g. level 1 "Nobody") |
 | `stream_responses` | `bool` | `true` | Stream `:watcher` and `:agent` responses token-by-token (`:watcher` requires a streaming-capable provider; `:agent` auto-detects Claude CLI); set `false` for blocking responses |
+| `desktop_notifications` | `bool` | `false` | Show one desktop notification per refresh when newly seen, triggered, unacknowledged incidents are assigned to you (or to anyone on your team while the table shows Team). The initial fetch never notifies. |
 | `agent_system_prompt` | `string` | (read-only investigation) | System prompt for `:agent` CLI queries |
 | `watcher_system_prompt` | `string` | (SRE assistant) | System prompt for `:watcher` LLM queries |
 | `colors` | `map[string]string` | (defaults) | Custom color scheme (hex values) |
+
+Desktop notifications require `notify-send` and a working desktop notification service on Linux, or `osascript` on macOS. They use a generic message without incident details; any sound is controlled by your desktop settings. If no notification service is available, SREPD logs the failure and keeps running. Enable with `desktop_notifications: true` in your config or `SREPD_DESKTOP_NOTIFICATIONS=true` in the environment.
 
 See [docs/configuration.md](docs/configuration.md) for the full reference including CLI arguments.
 
