@@ -49,7 +49,7 @@ a data-freshness gap:
 
 **Lazy-enricher staleness refresh**
 
-Since list-wide prefetch was removed (plan 055), the lazy enricher fetches
+Since list-wide prefetch was removed (plan 436), the lazy enricher fetches
 each incident once and never refreshes it — notes and alerts added after the
 first fetch don't appear until a status change invalidates the cache. The
 enricher now re-fetches incidents whose cached data is older than five

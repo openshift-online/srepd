@@ -1,4 +1,4 @@
-# Plan 394: Add Vertex AI and AWS Bedrock providers for `:watcher`
+# Plan 462: Add Vertex AI and AWS Bedrock providers for `:watcher`
 
 **Branch:** `srepd/vertex-bedrock-providers`
 

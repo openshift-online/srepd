@@ -29,7 +29,7 @@ struct field.
 ## Lessons Learned
 
 **PROCESS GAP — no convention for documenting lessons from fix PRs**
-(Fixed by: [059-lessons-learned-convention.md](059-lessons-learned-convention.md))
+(Fixed by: [442-lessons-learned-convention.md](442-lessons-learned-convention.md))
 
 This plan fixed a compilation failure caused by PRs #184 and #186
 merging in the wrong order (PR #184 referenced a struct field that

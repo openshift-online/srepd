@@ -1,4 +1,4 @@
-# Plan 055: Dev Mode with DevPagerDutyClient
+# Plan 440: Dev Mode with DevPagerDutyClient
 
 **Issue**: #201
 **Branch**: srepd/dev-mode-v2
@@ -68,7 +68,7 @@ Add a `--dev` / `-D` CLI flag (and `SREPD_DEV=true` env var) that:
 ## Lessons Learned
 
 **GENUINE ERROR — Go map iteration caused non-deterministic incident ordering**
-(Fixed by: [059-fix-dev-mode-reorder.md](059-fix-dev-mode-reorder.md))
+(Fixed by: [443-fix-dev-mode-reorder.md](443-fix-dev-mode-reorder.md))
 
 DevPagerDutyClient stored incidents in a `map[string]*pagerduty.Incident`
 and iterated over it in `ListIncidentsWithContext`. Go map iteration is

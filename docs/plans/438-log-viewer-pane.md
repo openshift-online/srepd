@@ -1,4 +1,4 @@
-# 055: Scrollable Log Viewer Pane
+# 438: Scrollable Log Viewer Pane
 
 **Issue**: #203
 **Branch**: srepd/log-viewer-pane-v2
