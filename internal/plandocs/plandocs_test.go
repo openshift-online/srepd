@@ -3,8 +3,10 @@ package plandocs_test
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/openshift-online/srepd/internal/plandocs"
 )
@@ -50,6 +52,14 @@ func TestAnalyze(t *testing.T) {
 			filenames:    []string{},
 			wantNextFree: 1,
 		},
+		{
+			// Issue 3: zero-padded prefix "0055" and "055" share the same integer
+			// value 55 and must be detected as duplicates.
+			name:         "zero-padded duplicate caught",
+			filenames:    []string{"055-a.md", "0055-b.md", "002-baz.md"},
+			wantDupNums:  []string{"055"},
+			wantNextFree: 56,
+		},
 	}
 
 	for _, tc := range tests {
@@ -57,49 +67,48 @@ func TestAnalyze(t *testing.T) {
 			result := plandocs.Analyze(tc.filenames)
 
 			if len(tc.wantDupNums) == 0 {
-				if len(result.Duplicates) != 0 {
-					t.Errorf("expected no duplicates, got %v", result.Duplicates)
-				}
+				assert.Empty(t, result.Duplicates, "expected no duplicates")
 			} else {
 				for _, num := range tc.wantDupNums {
 					files, ok := result.Duplicates[num]
-					if !ok {
-						t.Errorf("expected duplicate for number %q, not found", num)
-					} else if len(files) < 2 {
-						t.Errorf("expected ≥2 files for duplicate %q, got %d", num, len(files))
-					}
+					assert.True(t, ok, "expected duplicate for number %q, not found", num)
+					assert.GreaterOrEqual(t, len(files), 2, "expected ≥2 files for duplicate %q", num)
 				}
 			}
 
 			if len(tc.wantUnnumbered) == 0 {
-				if len(result.Unnumbered) != 0 {
-					t.Errorf("expected no unnumbered files, got %v", result.Unnumbered)
-				}
+				assert.Empty(t, result.Unnumbered, "expected no unnumbered files")
 			} else {
-				if len(result.Unnumbered) != len(tc.wantUnnumbered) {
-					t.Errorf("unnumbered: got %v, want %v", result.Unnumbered, tc.wantUnnumbered)
-				} else {
-					for i, want := range tc.wantUnnumbered {
-						if result.Unnumbered[i] != want {
-							t.Errorf("unnumbered[%d]: got %q, want %q", i, result.Unnumbered[i], want)
-						}
-					}
-				}
+				assert.Equal(t, tc.wantUnnumbered, result.Unnumbered)
 			}
 
-			if result.NextFree != tc.wantNextFree {
-				t.Errorf("NextFree: got %d, want %d", result.NextFree, tc.wantNextFree)
-			}
+			assert.Equal(t, tc.wantNextFree, result.NextFree)
 		})
 	}
+}
+
+func TestViolationsOrder(t *testing.T) {
+	// Violations must be deterministic: duplicates sorted by number then
+	// filename, unnumbered entries appended in stable order.
+	result := plandocs.Analyze([]string{
+		"003-c.md",
+		"003-a.md",
+		"001-x.md",
+		"001-y.md",
+		"bad.md",
+	})
+	violations := plandocs.Violations(result)
+
+	require.Len(t, violations, 3, "expected 3 violations: two duplicate groups + one unnumbered")
+	assert.Equal(t, "duplicate plan number 001: 001-x.md, 001-y.md", violations[0])
+	assert.Equal(t, "duplicate plan number 003: 003-a.md, 003-c.md", violations[1])
+	assert.Equal(t, "plan file lacks NNN- prefix: bad.md", violations[2])
 }
 
 func TestPlanDocsInvariant(t *testing.T) {
 	dir := filepath.Join("..", "..", "docs", "plans")
 	entries, err := os.ReadDir(dir)
-	if err != nil {
-		t.Fatalf("cannot read %s: %v", dir, err)
-	}
+	require.NoError(t, err, "cannot read %s", dir)
 
 	var filenames []string
 	for _, e := range entries {
@@ -111,9 +120,5 @@ func TestPlanDocsInvariant(t *testing.T) {
 	result := plandocs.Analyze(filenames)
 	violations := plandocs.Violations(result)
 
-	if len(violations) > 0 {
-		t.Fatalf("docs/plans/ has uniqueness violations (next free number: %d):\n  - %s",
-			result.NextFree,
-			strings.Join(violations, "\n  - "))
-	}
+	assert.Empty(t, violations, "docs/plans/ has uniqueness violations (next free number: %d)", result.NextFree)
 }

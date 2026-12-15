@@ -1,4 +1,4 @@
-# 055: Claude CLI Integration via Input Field
+# 439: Claude CLI Integration via Input Field
 
 **Issue**: #194
 **Branch**: `srepd/claude-cli-integration`

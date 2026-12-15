@@ -1,4 +1,4 @@
-# 055: Chord Keys (ctrl+x prefix)
+# 435: Chord Keys (ctrl+x prefix)
 
 **Issue**: #202 (depends on #22)
 **Branch**: srepd/chord-keys

@@ -89,7 +89,7 @@ fmt: ## Format the code
 .PHONY: fmt-check
 fmt-check: ## Check code formatting (CI-friendly, exits non-zero if unformatted)
 	@echo "Checking code formatting..."
-	@test -z "$$(gofmt -s -l cmd pkg)" || (echo "The following files are not formatted:"; gofmt -s -l cmd pkg; exit 1)
+	@test -z "$$(gofmt -s -l cmd pkg internal)" || (echo "The following files are not formatted:"; gofmt -s -l cmd pkg internal; exit 1)
 
 .PHONY: plan-check
 plan-check: ## Check that a plan document exists for this branch

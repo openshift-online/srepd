@@ -147,7 +147,7 @@ Run ALL of these in parallel before every commit/push:
 
 ```bash
 # Run all 7 in parallel:
-gofmt -s -l cmd pkg                              # fmt-check
+gofmt -s -l cmd pkg internal                     # fmt-check
 go vet ./...                                     # vet
 go test ./... -count=1                           # unit tests
 CGO_ENABLED=1 go test -race ./... -count=1       # race detection

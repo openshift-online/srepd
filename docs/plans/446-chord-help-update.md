@@ -1,4 +1,4 @@
-# 059: Update Chord Help Display
+# 446: Update Chord Help Display
 
 **Issue**: #223
 **Branch**: srepd/chord-help-update
