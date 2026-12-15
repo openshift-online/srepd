@@ -1,4 +1,4 @@
-# Plan 417: ~/Applications probing + TCC error translation
+# Plan 463: ~/Applications probing + TCC error translation
 
 **Branch:** `srepd/macos-terminal-phase3`
 

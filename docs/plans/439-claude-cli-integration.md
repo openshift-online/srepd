@@ -81,7 +81,7 @@ viewport for seamless investigation without leaving srepd.
 ## Lessons Learned
 
 **GENUINE ERROR — hardcoded binary name broke non-standard environments**
-(Fixed by: [061-configurable-agent-cli.md](061-configurable-agent-cli.md))
+(Fixed by: [454-configurable-agent-cli.md](454-configurable-agent-cli.md))
 
 This plan hardcoded `exec.CommandContext(ctx, "claude", "--print")`,
 which failed when `claude` was a shell alias/function or not on PATH.

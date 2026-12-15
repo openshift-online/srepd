@@ -47,7 +47,7 @@ Add a new test file `pkg/launcher/integration_test.go` containing:
 | File | Change |
 |------|--------|
 | `pkg/launcher/integration_test.go` | New file with all integration tests |
-| `docs/plans/059-terminal-integration-tests.md` | This plan |
+| `docs/plans/444-terminal-integration-tests.md` | This plan |
 
 ## Verification
 

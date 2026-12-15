@@ -25,6 +25,6 @@ help text, config descriptions, test inputs, and plan docs.
 | `pkg/tui/claude_test.go` | Fix negative test input: `/flag` → `:flag` |
 | `docs/plans/093-agent-slash-command.md` | Fix title and body: `/` → `:` prefix throughout |
 | `docs/plans/091-flag-conditions.md` | Fix file table descriptions |
-| `docs/plans/062-ambient-watcher.md` | Fix `/agent` → `:agent` |
-| `docs/plans/061-configurable-agent-cli.md` | Fix `/agent` → `:agent` |
-| `docs/plans/055-claude-cli-integration.md` | Fix `/flag` → `:flag` |
+| `docs/plans/455-ambient-watcher.md` | Fix `/agent` → `:agent` |
+| `docs/plans/454-configurable-agent-cli.md` | Fix `/agent` → `:agent` |
+| `docs/plans/439-claude-cli-integration.md` | Fix `/flag` → `:flag` |

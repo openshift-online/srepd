@@ -68,7 +68,7 @@ dismissal hint.
 | `pkg/tui/views.go` | Add `chordHelpActive` branch in help keymap selection |
 | `pkg/tui/msgHandlers.go` | Clear `chordHelpActive` on keypress |
 | `pkg/tui/chords_test.go` | Update and add tests for new behavior |
-| `docs/plans/059-chord-help-update.md` | This plan |
+| `docs/plans/446-chord-help-update.md` | This plan |
 
 ## Tests (TDD -- written first)
 

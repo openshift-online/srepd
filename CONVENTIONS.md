@@ -110,6 +110,7 @@ docs/plans/       Plan documents (one per PR)
 - Superseded plans are preserved with a note at the top pointing
   to the replacement
 - CI enforces plan document presence for every PR
+- Numbers must be unique across the directory. The `make plan-numbers-check` target enforces this; CI runs it on every PR.
 - When a PR fixes issues introduced by a previous PR, the fixing
   PR's plan document must include a "Lessons Learned" section
   describing: what went wrong, why it happened, and how to prevent

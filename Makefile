@@ -112,6 +112,11 @@ plan-check: ## Check that a plan document exists for this branch
 	echo "Plan document(s) found:"; \
 	echo "$$PLAN_FILES" | sed 's/^/  /'
 
+.PHONY: plan-numbers-check
+plan-numbers-check: ## Check that all plan document numbers are unique and properly formatted
+	@echo "Checking plan document numbers..."
+	go test ./internal/plandocs/... -run TestPlanDocsInvariant -v -count=1
+
 .PHONY: readme-check
 readme-check: ## Ensure README is updated when config/keys/flags change
 	@echo "Checking if README update is needed..."

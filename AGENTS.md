@@ -22,6 +22,7 @@ direct `ocm backplane` login.
 | `make clean` | Remove build artifacts |
 | `make tidy` | Run `go mod tidy` |
 | `make plan-check` | Verify plan document exists for this branch |
+| `make plan-numbers-check` | Verify all plan numbers are unique and properly prefixed |
 | `make readme-check` | Ensure README updated when config/keys/flags change |
 | `make test-race` | Run tests with race detector |
 | `make test-vuln` | Check for known vulnerabilities |

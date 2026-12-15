@@ -29,7 +29,7 @@ structure. This plan extends it with additional safety checks.
 | `Makefile` | Added test-race, test-vuln, test-coverage-threshold; updated test-all |
 | `.github/workflows/go-ci.yml` | Added race and vuln jobs; added threshold step to coverage |
 | `AGENTS.md` | Documented new make targets |
-| `docs/plans/055-ci-hardening.md` | This plan document |
+| `docs/plans/433-ci-hardening.md` | This plan document |
 
 ## Verification
 
