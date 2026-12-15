@@ -1079,8 +1079,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			log.Info("new incidents", "count", len(newIDs), "ids", newIDs)
 		}
 		if msg.fetched {
-			if m.incidentListFetched && m.desktopNotifications && notify {
-				cmds = append(cmds, desktopNotificationCmd())
+			if m.incidentListFetched && m.desktopNotifications && notify && m.desktopNotifier != nil {
+				cmds = append(cmds, m.desktopNotifier.Notify())
 			}
 			m.incidentListFetched = true
 		}

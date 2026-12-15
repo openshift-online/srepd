@@ -216,20 +216,35 @@ func desktopNotificationCommand(goos string) (string, []string) {
 	}
 }
 
-func desktopNotificationCmd() tea.Cmd { return deliverDesktopNotification }
+// DesktopNotifier sends a desktop notification and returns a tea.Cmd
+// that performs the I/O asynchronously so the Update loop is never blocked.
+type DesktopNotifier interface {
+	Notify() tea.Cmd
+}
 
-func deliverDesktopNotification() tea.Msg {
-	name, args := desktopNotificationCommand(runtime.GOOS)
-	if name == "" {
-		log.Warn("desktop notification unsupported", "os", runtime.GOOS)
+// execDesktopNotifier is the production DesktopNotifier. It resolves the
+// platform command via desktopNotificationCommand and runs it through the
+// model's CommandExecutor with a 3-second timeout.
+type execDesktopNotifier struct {
+	executor CommandExecutor
+	goos     string
+}
+
+func (n *execDesktopNotifier) Notify() tea.Cmd {
+	return func() tea.Msg {
+		name, args := desktopNotificationCommand(n.goos)
+		if name == "" {
+			log.Warn("desktop notification unsupported", "os", n.goos)
+			return nil
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		_, stderr, err := n.executor.Execute(ctx, name, args, nil, nil)
+		if err != nil {
+			log.Warn("desktop notification failed", "error", err, "output", stderr)
+		}
 		return nil
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	if output, err := exec.CommandContext(ctx, name, args...).CombinedOutput(); err != nil {
-		log.Warn("desktop notification failed", "error", err, "output", strings.TrimSpace(string(output)))
-	}
-	return nil
 }
 
 func ignoredUserIDs(users []*pagerduty.User) []string {
