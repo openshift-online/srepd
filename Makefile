@@ -89,7 +89,7 @@ fmt: ## Format the code
 .PHONY: fmt-check
 fmt-check: ## Check code formatting (CI-friendly, exits non-zero if unformatted)
 	@echo "Checking code formatting..."
-	@test -z "$$(gofmt -s -l cmd pkg)" || (echo "The following files are not formatted:"; gofmt -s -l cmd pkg; exit 1)
+	@test -z "$$(gofmt -s -l cmd pkg internal)" || (echo "The following files are not formatted:"; gofmt -s -l cmd pkg internal; exit 1)
 
 .PHONY: plan-check
 plan-check: ## Check that a plan document exists for this branch
@@ -111,6 +111,11 @@ plan-check: ## Check that a plan document exists for this branch
 	fi; \
 	echo "Plan document(s) found:"; \
 	echo "$$PLAN_FILES" | sed 's/^/  /'
+
+.PHONY: plan-numbers-check
+plan-numbers-check: ## Check that all plan document numbers are unique and properly formatted
+	@echo "Checking plan document numbers..."
+	go test ./internal/plandocs/... -run TestPlanDocsInvariant -v -count=1
 
 .PHONY: readme-check
 readme-check: ## Ensure README is updated when config/keys/flags change

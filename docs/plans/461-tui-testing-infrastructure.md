@@ -1,4 +1,4 @@
-# 391: TUI Testing Infrastructure — tui-mcp, Unit Tests, Golden Files, Property-Based Testing
+# 461: TUI Testing Infrastructure — tui-mcp, Unit Tests, Golden Files, Property-Based Testing
 
 Branch: `srepd/tui-testing-infrastructure`
 

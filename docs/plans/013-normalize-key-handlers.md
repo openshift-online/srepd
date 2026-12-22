@@ -44,7 +44,7 @@ Predecessors: [009-fix-add-note.md](009-fix-add-note.md)
 ## Lessons Learned
 
 **GENUINE ERROR — normalization missed handlers in other focus modes**
-(Fixed by: [059-fix-actions-no-selection.md](059-fix-actions-no-selection.md))
+(Fixed by: [447-fix-actions-no-selection.md](447-fix-actions-no-selection.md))
 
 This plan normalized key handlers in `switchTableFocusMode` but did
 not audit `switchIncidentFocusMode` for the same bug class. The Enter

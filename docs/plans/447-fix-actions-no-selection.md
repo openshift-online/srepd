@@ -1,4 +1,4 @@
-# 059: Fix actions executing without selected incident
+# 447: Fix actions executing without selected incident
 
 **Issue**: #224
 **Branch**: srepd/fix-actions-no-selection

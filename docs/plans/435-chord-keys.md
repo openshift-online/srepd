@@ -1,4 +1,4 @@
-# 055: Chord Keys (ctrl+x prefix)
+# 435: Chord Keys (ctrl+x prefix)
 
 **Issue**: #202 (depends on #22)
 **Branch**: srepd/chord-keys
@@ -65,7 +65,7 @@ Chord section appended to FullHelp as an additional column.
 | `pkg/tui/msgHandlers.go` | Add chord interception in keyMsgHandler |
 | `pkg/tui/keymap.go` | Add chord help section to FullHelp |
 | `cmd/config.go` | Add chord_prefix optional key |
-| `docs/plans/055-chord-keys.md` | This plan |
+| `docs/plans/435-chord-keys.md` | This plan |
 
 ## Tests (TDD -- written first)
 

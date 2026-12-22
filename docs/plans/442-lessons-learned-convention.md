@@ -1,4 +1,4 @@
-# 059: Lessons Learned Convention for Plan Documents
+# 442: Lessons Learned Convention for Plan Documents
 
 ## Context
 
@@ -30,7 +30,7 @@ PR.
   Documents section
 - `AGENTS.md` -- Added lessons-learned invariant to Key Invariants
   section
-- `docs/plans/059-lessons-learned-convention.md` -- This plan
+- `docs/plans/442-lessons-learned-convention.md` -- This plan
 
 ## Verification
 

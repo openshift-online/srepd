@@ -22,6 +22,7 @@ direct `ocm backplane` login.
 | `make clean` | Remove build artifacts |
 | `make tidy` | Run `go mod tidy` |
 | `make plan-check` | Verify plan document exists for this branch |
+| `make plan-numbers-check` | Verify all plan numbers are unique and properly prefixed |
 | `make readme-check` | Ensure README updated when config/keys/flags change |
 | `make test-race` | Run tests with race detector |
 | `make test-vuln` | Check for known vulnerabilities |
@@ -146,7 +147,7 @@ Run ALL of these in parallel before every commit/push:
 
 ```bash
 # Run all 7 in parallel:
-gofmt -s -l cmd pkg                              # fmt-check
+gofmt -s -l cmd pkg internal                     # fmt-check
 go vet ./...                                     # vet
 go test ./... -count=1                           # unit tests
 CGO_ENABLED=1 go test -race ./... -count=1       # race detection

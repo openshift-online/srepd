@@ -18,7 +18,7 @@ provider live against a real AWS account:
 
 2. **The docs don't mention Bedrock at all.** `docs/llm-providers.md` and
    `docs/configuration.md` predated the vertex/bedrock providers (PR #397,
-   plan 394) and still listed only `ollama`/`anthropic`/`openai`/`ramalama`,
+   plan 462) and still listed only `ollama`/`anthropic`/`openai`/`ramalama`,
    omitting `anthropic-vertex`, `anthropic-bedrock`, and the `region` /
    `project_id` fields. A user following the docs had no way to learn the
    Bedrock setup, the credential model, or the inference-profile requirement.
