@@ -2,8 +2,7 @@ package tui
 
 import (
 	"errors"
-	"reflect"
-	"runtime"
+	"fmt"
 	"testing"
 
 	"github.com/PagerDuty/go-pagerduty"
@@ -25,23 +24,21 @@ func notificationIncident(id, status, assignee string, acked bool) pagerduty.Inc
 	return i
 }
 
-func notificationCommandCount(cmd tea.Cmd) int {
-	if cmd == nil {
-		return 0
-	}
-	// Compare the command function's code address without executing a desktop
-	// command (or a Bubble Tea timer) in the test.
-	if reflect.ValueOf(cmd).Pointer() == reflect.ValueOf(desktopNotificationCmd()).Pointer() {
-		return 1
-	}
-	if batch, ok := cmd().(tea.BatchMsg); ok {
-		count := 0
-		for _, child := range batch {
-			count += notificationCommandCount(child)
-		}
-		return count
-	}
-	return 0
+type fakeNotifier struct {
+	count int
+}
+
+func (f *fakeNotifier) Notify() tea.Cmd {
+	f.count++
+	return nil
+}
+
+func newTestModelWithNotifier() (model, *fakeNotifier) {
+	m := createTestModel()
+	m.config = &pd.Config{CurrentUser: &pagerduty.User{APIObject: pagerduty.APIObject{ID: "ME"}}}
+	fake := &fakeNotifier{}
+	m.desktopNotifier = fake
+	return m, fake
 }
 
 func TestDesktopIncidentNotifications(t *testing.T) {
@@ -70,48 +67,45 @@ func TestDesktopIncidentNotifications(t *testing.T) {
 		{"empty first fetch establishes baseline", true, false, nil, []pagerduty.Incident{own}, nil, false, true},
 		{"failed first fetch does not establish baseline", true, false, nil, []pagerduty.Incident{own}, errors.New("fetch failed"), false, false},
 		{"local replay does not notify", true, false, []pagerduty.Incident{baseline}, []pagerduty.Incident{baseline, own}, nil, true, false},
+		{"disappears and new qualifying arrives", true, false, []pagerduty.Incident{baseline}, []pagerduty.Incident{own}, nil, false, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			m := createTestModel()
-			m.config = &pd.Config{CurrentUser: &pagerduty.User{APIObject: pagerduty.APIObject{ID: "ME"}}}
+			m, fake := newTestModelWithNotifier()
 			m.desktopNotifications = tt.enabled
 			m.teamMode = tt.teamMode
 			first, _ := m.Update(updatedIncidentListMsg{incidents: tt.initial, fetched: true, err: tt.initialError})
 			m = first.(model)
 			if tt.initialError != nil {
 				assert.False(t, m.incidentListFetched)
-				result, cmd := m.Update(updatedIncidentListMsg{incidents: tt.incoming, fetched: true})
+				result, _ := m.Update(updatedIncidentListMsg{incidents: tt.incoming, fetched: true})
 				assert.True(t, result.(model).incidentListFetched)
-				assert.Equal(t, 0, notificationCommandCount(cmd), "retry is the first successful fetch")
+				assert.Equal(t, 0, fake.count, "retry is the first successful fetch")
 				return
 			}
 			assert.True(t, m.incidentListFetched)
 			msg := updatedIncidentListMsg{incidents: tt.incoming, fetched: !tt.localReplay}
-			result, cmd := m.Update(msg)
-			m = result.(model)
-			// Inspect command identity without executing the desktop notifier.
+			_, _ = m.Update(msg)
 			if tt.wantNotify {
-				assert.Equal(t, 1, notificationCommandCount(cmd))
+				assert.Equal(t, 1, fake.count)
 			} else {
-				assert.Equal(t, 0, notificationCommandCount(cmd))
+				assert.Equal(t, 0, fake.count)
 			}
 		})
 	}
 }
 
 func TestDesktopNotificationsSkipFirstSuccessfulFetch(t *testing.T) {
-	m := createTestModel()
-	m.config = &pd.Config{CurrentUser: &pagerduty.User{APIObject: pagerduty.APIObject{ID: "ME"}}}
+	m, fake := newTestModelWithNotifier()
 	m.desktopNotifications = true
 	// Even after an unrelated local rebuild, the first real fetch is the baseline.
 	result, _ := m.Update(updatedIncidentListMsg{incidents: nil})
 	m = result.(model)
 	assert.False(t, m.incidentListFetched)
-	result, cmd := m.Update(updatedIncidentListMsg{incidents: []pagerduty.Incident{notificationIncident("FIRST", "triggered", "ME", false)}, fetched: true})
+	result, _ = m.Update(updatedIncidentListMsg{incidents: []pagerduty.Incident{notificationIncident("FIRST", "triggered", "ME", false)}, fetched: true})
 	m = result.(model)
 	assert.True(t, m.incidentListFetched)
-	assert.Equal(t, 0, notificationCommandCount(cmd))
+	assert.Equal(t, 0, fake.count)
 }
 
 func TestDesktopNotificationConfig(t *testing.T) {
@@ -135,12 +129,49 @@ func TestDesktopNotificationCommand(t *testing.T) {
 	assert.Equal(t, []string{"-e", `display notification "New incidents need acknowledgement" with title "SREPD"`}, args)
 	name, _ = desktopNotificationCommand("windows")
 	assert.Empty(t, name)
+}
 
-	// Missing notification utility must not interrupt the TUI.
-	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
-		t.Setenv("PATH", t.TempDir())
+func TestDefaultDesktopNotifier(t *testing.T) {
+	t.Run("linux uses notify-send with correct args", func(t *testing.T) {
+		mock := &mockCommandExecutor{}
+		n := &execDesktopNotifier{executor: mock, goos: "linux"}
+		cmd := n.Notify()
+		assert.NotNil(t, cmd)
+		msg := cmd()
+		assert.Nil(t, msg)
+		assert.Equal(t, "notify-send", mock.name)
+		assert.Equal(t, []string{"SREPD", "New incidents need acknowledgement"}, mock.args)
+	})
+
+	t.Run("darwin uses osascript with correct args", func(t *testing.T) {
+		mock := &mockCommandExecutor{}
+		n := &execDesktopNotifier{executor: mock, goos: "darwin"}
+		cmd := n.Notify()
+		assert.NotNil(t, cmd)
+		msg := cmd()
+		assert.Nil(t, msg)
+		assert.Equal(t, "osascript", mock.name)
+		assert.Equal(t, []string{"-e", `display notification "New incidents need acknowledgement" with title "SREPD"`}, mock.args)
+	})
+
+	t.Run("unsupported OS runs nothing", func(t *testing.T) {
+		mock := &mockCommandExecutor{}
+		n := &execDesktopNotifier{executor: mock, goos: "windows"}
+		cmd := n.Notify()
+		assert.NotNil(t, cmd)
+		msg := cmd()
+		assert.Nil(t, msg)
+		assert.Empty(t, mock.name, "executor should not be called for unsupported OS")
+	})
+
+	t.Run("executor error is logged and does not panic", func(t *testing.T) {
+		mock := &mockCommandExecutor{err: fmt.Errorf("notification daemon not running")}
+		n := &execDesktopNotifier{executor: mock, goos: "linux"}
 		logs := captureLog(t)
-		assert.Nil(t, desktopNotificationCmd()())
+		cmd := n.Notify()
+		assert.NotNil(t, cmd)
+		msg := cmd()
+		assert.Nil(t, msg)
 		assert.Contains(t, logs.String(), "desktop notification failed")
-	}
+	})
 }

@@ -407,6 +407,7 @@ type model struct {
 	// Dependency injection for testability
 	pdClientFactory func(string) pd.PagerDutyClient
 	configFS        pkgconfig.ConfigFS
+	desktopNotifier DesktopNotifier
 
 	// Computed layout dimensions
 	layout Layout
@@ -624,6 +625,7 @@ func InitialModel(
 	m.streamResponses = resolveStreamResponses()
 	m.agentSessionEnabled = resolveAgentSessionEnabled()
 	m.agentSessionSentFirst = make(map[string]bool)
+	m.desktopNotifier = &execDesktopNotifier{executor: m.cmdExecutor, goos: runtime.GOOS}
 
 	if m.agentSessionEnabled && isClaudeCLI(m.agentCLICommand) {
 		cfg := agent.Config{
@@ -770,6 +772,7 @@ func InitialModelWithConfig(
 	m.streamResponses = resolveStreamResponses()
 	m.agentSessionEnabled = resolveAgentSessionEnabled()
 	m.agentSessionSentFirst = make(map[string]bool)
+	m.desktopNotifier = &execDesktopNotifier{executor: m.cmdExecutor, goos: runtime.GOOS}
 
 	if m.agentSessionEnabled && isClaudeCLI(m.agentCLICommand) {
 		agentCfg := agent.Config{
